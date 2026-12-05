@@ -48,6 +48,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
 .chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
 :focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.guide{margin:0 0 12px;padding:10px 14px;border-left:3px solid var(--red);background:var(--card);border-radius:0 10px 10px 0;font-weight:500}
 .list{display:grid;gap:8px;padding-bottom:20px}
 .boat{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .boat.open{border-color:var(--dim);background:var(--card2)}
@@ -137,6 +138,7 @@ footer{color:var(--dim);font-size:14px;padding:0 0 30px}
         <button class="chip" data-f="nonum" aria-pressed="false">Needs number</button>
       </div>
     </div>
+    <p class="guide">Judge quality and effective use of space, not vessel size, decorating budget or quantity of lights.</p>
     <div class="list" id="list"></div>
     <section class="send">
       <h2>Done judging?</h2>
@@ -174,18 +176,18 @@ footer{color:var(--dim);font-size:14px;padding:0 0 30px}
     </div>
   </section>
 </main>
-<footer class="wrap">Each criterion is scored 1 to 10, for 40 points. Ties break on overall impact. Scores are saved on each judge’s phone. Owner names and contact details from the registration sheet are not stored in this app.</footer>
+<footer class="wrap">Each criterion is scored 1 to 10, for 40 points. Ties break on Lighting & Visual Effect. Scores are saved on each judge’s phone. Owner names and contact details from the registration sheet are not stored in this app.</footer>
 
 <script>
 {
-const ROSTER = [{"id": "r01", "num": "14", "vessel": "Over draft", "make": "Angler", "length": "27 foot"}, {"id": "r02", "num": "20", "vessel": "Caught Sliding", "make": "Contender", "length": "25ft"}, {"id": "r03", "num": "", "vessel": "HeyDay", "make": "HeyDay", "length": "25"}, {"id": "r04", "num": "29", "vessel": "Joint Venture", "make": "Four Winns", "length": "37"}, {"id": "r05", "num": "", "vessel": "The Park Boat", "make": "Beachcat", "length": "23 ft"}, {"id": "r06", "num": "", "vessel": "Rock Bottom", "make": "Reaction", "length": "19ft"}, {"id": "r07", "num": "", "vessel": "Seafox", "make": "Seafox", "length": "23"}, {"id": "r08", "num": "24", "vessel": "Ferris Reelz", "make": "Mar a lago", "length": "35 ft"}, {"id": "r09", "num": "15", "vessel": "Kids Inheritance", "make": "Stamas", "length": "LOA 29’"}, {"id": "r10", "num": "6", "vessel": "NSFW", "make": "Seavee", "length": "32"}, {"id": "r11", "num": "22", "vessel": "ProFishin'Sea", "make": "Seavee", "length": "34"}, {"id": "r12", "num": "1", "vessel": "Chapman World Cat", "make": "World Cat", "length": "30"}, {"id": "r13", "num": "9", "vessel": "Close Enuff", "make": "Key Largo", "length": "16"}, {"id": "r14", "num": "19", "vessel": "Lady A", "make": "Jeanneau", "length": "30"}, {"id": "r15", "num": "7", "vessel": "Grease money", "make": "Mako", "length": "27"}, {"id": "r16", "num": "26", "vessel": "Shenanigans", "make": "Mainship", "length": "43'"}, {"id": "r17", "num": "27", "vessel": "Royal Flush", "make": "Grady White", "length": "22"}, {"id": "r18", "num": "18", "vessel": "Miss June", "make": "Mako", "length": "26"}, {"id": "r19", "num": "", "vessel": "Resolute", "make": "Jarvis Newman", "length": "40"}, {"id": "r20", "num": "", "vessel": "Daveri", "make": "Wellcraft", "length": "24"}, {"id": "r21", "num": "", "vessel": "Moaterboating", "make": "Bayliner", "length": "26"}, {"id": "r22", "num": "", "vessel": "M/V Knot on Call", "make": "SeaHunt", "length": "25"}, {"id": "r23", "num": "3", "vessel": "Bluewater", "make": "Bluewater", "length": "21"}, {"id": "r24", "num": "13", "vessel": "Spare hook", "make": "Mako", "length": "24"}, {"id": "r25", "num": "12", "vessel": "Double Wide", "make": "Zeta", "length": "32"}, {"id": "r26", "num": "16", "vessel": "Ultimate Paradise", "make": "Boston Whaler", "length": "17"}, {"id": "r27", "num": "4", "vessel": "YISELL", "make": "Aquilla", "length": "36"}, {"id": "r28", "num": "30", "vessel": "The Gray Ghost", "make": "Lord Nelson", "length": "41"}, {"id": "r29", "num": "17", "vessel": "Terraglio Yacht Group", "make": "San Lorenzo", "length": "80"}, {"id": "r30", "num": "23", "vessel": "Reel tight", "make": "Whitewater", "length": "25"}, {"id": "r31", "num": "2", "vessel": "TanEas", "make": "ProSport", "length": "25"}, {"id": "r32", "num": "", "vessel": "Here Fishy Fishy", "make": "Crest", "length": "22'"}, {"id": "r33", "num": "10", "vessel": "Lost in the Right Direction", "make": "Bennington", "length": "24"}, {"id": "r34", "num": "", "vessel": "", "make": "Frontrunner", "length": "26 ft"}, {"id": "r35", "num": "", "vessel": "Lias Ann", "make": "Marine Trader", "length": "49"}, {"id": "r36", "num": "28", "vessel": "Low Viz Wiz", "make": "Key West", "length": "20"}, {"id": "r37", "num": "8", "vessel": "Killin Time-Clear Lakes Inc.", "make": "Carolina Skiff", "length": "17"}, {"id": "r38", "num": "", "vessel": "Sea Hunt", "make": "Sea Hunt", "length": "26"}, {"id": "r39", "num": "35", "vessel": "", "make": "Bluewater", "length": "25"}];
+const ROSTER = [{"id": "r01", "num": "14", "vessel": "Over draft", "make": "Angler", "length": "27 foot"}, {"id": "r02", "num": "20", "vessel": "Caught Sliding", "make": "Contender", "length": "25ft"}, {"id": "r03", "num": "", "vessel": "HeyDay", "make": "HeyDay", "length": "25"}, {"id": "r04", "num": "29", "vessel": "Joint Venture", "make": "Four Winns", "length": "37"}, {"id": "r05", "num": "", "vessel": "The Park Boat", "make": "Beachcat", "length": "23 ft"}, {"id": "r06", "num": "", "vessel": "Rock Bottom", "make": "Reaction", "length": "19ft"}, {"id": "r07", "num": "", "vessel": "Seafox", "make": "Seafox", "length": "23"}, {"id": "r08", "num": "24", "vessel": "Ferris Reelz", "make": "Mar a lago", "length": "35 ft"}, {"id": "r09", "num": "15", "vessel": "Kids Inheritance", "make": "Stamas", "length": "LOA 29’"}, {"id": "r10", "num": "6", "vessel": "NSFW", "make": "Seavee", "length": "32"}, {"id": "r11", "num": "22", "vessel": "ProFishin'Sea", "make": "Seavee", "length": "34"}, {"id": "r12", "num": "1", "vessel": "Chapman World Cat", "make": "World Cat", "length": "30"}, {"id": "r13", "num": "9", "vessel": "Close Enuff", "make": "Key Largo", "length": "16"}, {"id": "r14", "num": "19", "vessel": "Lady A", "make": "Jeanneau", "length": "30"}, {"id": "r15", "num": "7", "vessel": "Grease money", "make": "Mako", "length": "27"}, {"id": "r16", "num": "26", "vessel": "Shenanigans", "make": "Mainship", "length": "43'"}, {"id": "r17", "num": "27", "vessel": "Royal Flush", "make": "Grady White", "length": "22"}, {"id": "r18", "num": "18", "vessel": "Miss June", "make": "Mako", "length": "26"}, {"id": "r19", "num": "", "vessel": "Resolute", "make": "Jarvis Newman", "length": "40"}, {"id": "r20", "num": "", "vessel": "Daveri", "make": "Wellcraft", "length": "24"}, {"id": "r21", "num": "", "vessel": "Moaterboating", "make": "Bayliner", "length": "26"}, {"id": "r22", "num": "", "vessel": "M/V Knot on Call", "make": "SeaHunt", "length": "25"}, {"id": "r23", "num": "3", "vessel": "Bluewater", "make": "Bluewater", "length": "21"}, {"id": "r24", "num": "13", "vessel": "Spare hook", "make": "Mako", "length": "24"}, {"id": "r25", "num": "12", "vessel": "Double Wide", "make": "Zeta", "length": "32"}, {"id": "r26", "num": "16", "vessel": "Ultimate Paradise", "make": "Boston Whaler", "length": "17"}, {"id": "r27", "num": "4", "vessel": "YISELL", "make": "Aquilla", "length": "36"}, {"id": "r28", "num": "30", "vessel": "The Gray Ghost", "make": "Lord Nelson", "length": "41"}, {"id": "r29", "num": "17", "vessel": "Terraglio Yacht Group", "make": "San Lorenzo", "length": "80"}, {"id": "r30", "num": "23", "vessel": "Reel tight", "make": "Whitewater", "length": "25"}, {"id": "r31", "num": "2", "vessel": "TanEas", "make": "ProSport", "length": "25"}, {"id": "r32", "num": "", "vessel": "Here Fishy Fishy", "make": "Crest", "length": "22'"}, {"id": "r33", "num": "10", "vessel": "Lost in the Right Direction", "make": "Bennington", "length": "24"}, {"id": "r34", "num": "", "vessel": "", "make": "Frontrunner", "length": "26 ft"}, {"id": "r35", "num": "40", "vessel": "Lisa Ann", "make": "Marine Trader", "length": "49"}, {"id": "r36", "num": "28", "vessel": "Low Viz Wiz", "make": "Key West", "length": "20"}, {"id": "r37", "num": "8", "vessel": "Killin Time-Clear Lakes Inc.", "make": "Carolina Skiff", "length": "17"}, {"id": "r38", "num": "", "vessel": "Sea Hunt", "make": "Sea Hunt", "length": "26"}, {"id": "r39", "num": "35", "vessel": "", "make": "Bluewater", "length": "25"}];
 const CRIT = [
-  {k:'l', name:'Lights & illumination'},
-  {k:'t', name:'Holiday theme & creativity'},
-  {k:'s', name:'Music, animation & crew spirit'},
-  {k:'o', name:'Overall visual impact'}
+  {k:'b', name:'Safe Boating Compliance'},
+  {k:'d', name:'Design & Creativity'},
+  {k:'l', name:'Lighting & Visual Effect'},
+  {k:'c', name:'Crew Participation & Entertainment'}
 ];
-const LK = 'cbp-judge-2026';
+const LK = 'cbp-judge-2026-v2';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lenOf = s => { const m = String(s ?? '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
@@ -392,22 +394,22 @@ $('addf').addEventListener('submit', async e => {
 function tally() {
   const src = {me: mine}; for (const [k, v] of Object.entries(judges)) if (k.toLowerCase() !== jname.trim().toLowerCase()) src['j:' + k] = clean(v.s);
   return boats().filter(b => !b.gone).map(b => {
-    const arr = Object.values(src).map(s => s[b.id]).filter(complete), n = arr.length, r = {b, n};
+    const arr = Object.values(src).map(s => s[b.id]).filter(complete), n = arr.length, r = {boat: b, n};
     CRIT.forEach(x => r[x.k] = n ? arr.reduce((a, c) => a + c[x.k], 0) / n : 0);
     r.total = CRIT.reduce((a, x) => a + r[x.k], 0); return r;
-  }).filter(r => r.n).sort((a, b) => b.total - a.total || b.o - a.o);
+  }).filter(r => r.n).sort((a, b) => b.total - a.total || b.l - a.l);
 }
 const f1 = v => (Math.round(v * 10) / 10).toFixed(Number.isInteger(Math.round(v * 10) / 10) ? 0 : 1);
 function awards(rows) {
   const best = (label, pool, key) => {
-    const s = pool.slice().sort((a, b) => (key ? b[key] - a[key] : 0) || b.total - a.total || b.o - a.o)[0];
+    const s = pool.slice().sort((a, b) => (key ? b[key] - a[key] : 0) || b.total - a.total || b.l - a.l)[0];
     if (!s) return {label};
     const v = key ? s[key] : s.total;
-    const tie = pool.filter(r => r !== s && (key ? r[key] : r.total) === v && (key ? r.total : r.o) === (key ? s.total : s.o)).length > 0;
+    const tie = pool.filter(r => r !== s && (key ? r[key] : r.total) === v && (key ? r.total : r.l) === (key ? s.total : s.l)).length > 0;
     return {label, r: s, v, of: key ? 10 : 40, tie};
   };
-  return [best('Best in show', rows), best('Best lights', rows, 'l'), best('Best holiday theme', rows, 't'), best('Most spirited crew', rows, 's'),
-    ...['Under 25 ft', '25 to 34 ft', '35 ft and over'].map(c => best(c, rows.filter(r => cls(r.b.len) === c)))];
+  return [best('Best in show', rows), best('Best Design & Creativity', rows, 'd'), best('Best Lighting & Visual Effect', rows, 'l'), best('Best Crew Participation & Entertainment', rows, 'c'),
+    ...['Under 25 ft', '25 to 34 ft', '35 ft and over'].map(c => best(c, rows.filter(r => cls(r.boat.len) === c)))];
 }
 function renderResults() {
   const rows = tally(), others = Object.keys(judges).filter(k => k.toLowerCase() !== jname.trim().toLowerCase());
@@ -415,19 +417,19 @@ function renderResults() {
   $('resnote').textContent = others.length ? `Combined averages from ${who.length} judge${who.length === 1 ? '' : 's'}: ${who.join(', ')}.` : 'These are your own scores. To combine judges, open the box above.';
   $('jlist').innerHTML = others.map(k => `<li><span>${esc(k)} · ${(n => n + ' boat' + (n === 1 ? '' : 's'))(Object.values(clean(judges[k].s)).filter(complete).length)}</span><button class="btn" data-rm="${esc(k)}" type="button">Remove</button></li>`).join('');
   const awHtml = a => a.r
-    ? `<div class="aw"><div class="lab">${esc(a.label)}${a.tie ? ' <span class="tie">Tie</span>' : ''}</div><div class="n">${esc(a.r.b.num || '—')}</div><div class="v">${esc(a.r.b.name)}<small>${f1(a.v)} of ${a.of}</small></div></div>`
+    ? `<div class="aw"><div class="lab">${esc(a.label)}${a.tie ? ' <span class="tie">Tie</span>' : ''}</div><div class="n">${esc(a.r.boat.num || '—')}</div><div class="v">${esc(a.r.boat.name)}<small>${f1(a.v)} of ${a.of}</small></div></div>`
     : `<div class="aw none"><div class="lab">${esc(a.label)}</div><div class="n">—</div><div class="v">No scores yet</div></div>`;
   const aw = awards(rows);
   $('awards').innerHTML = aw.slice(0, 4).map(awHtml).join('');
   $('sizes').innerHTML = aw.slice(4).map(awHtml).join('');
-  $('rank').innerHTML = `<thead><tr><th class="r">Rank</th><th class="r">#</th><th>Boat</th><th class="r">Lights</th><th class="r">Theme</th><th class="r">Spirit</th><th class="r">Impact</th><th class="r">Total</th><th class="r hide-s">Judges</th></tr></thead><tbody>` +
-    (rows.length ? rows.map((r, i) => `<tr><td class="r">${i + 1}</td><td class="r big">${esc(r.b.num || '—')}</td><td>${esc(r.b.name)}</td>${CRIT.map(x => `<td class="r">${f1(r[x.k])}</td>`).join('')}<td class="r big">${f1(r.total)}</td><td class="r hide-s">${r.n}</td></tr>`).join('')
+  $('rank').innerHTML = `<thead><tr><th class="r">Rank</th><th class="r">#</th><th>Boat</th><th class="r">Safe</th><th class="r">Design</th><th class="r">Lighting</th><th class="r">Crew</th><th class="r">Total</th><th class="r hide-s">Judges</th></tr></thead><tbody>` +
+    (rows.length ? rows.map((r, i) => `<tr><td class="r">${i + 1}</td><td class="r big">${esc(r.boat.num || '—')}</td><td>${esc(r.boat.name)}</td>${CRIT.map(x => `<td class="r">${f1(r[x.k])}</td>`).join('')}<td class="r big">${f1(r.total)}</td><td class="r hide-s">${r.n}</td></tr>`).join('')
       : `<tr><td colspan="9" class="empty">No complete scores yet. Score a boat on all four criteria to see it here.</td></tr>`) + '</tbody>';
 }
 function resultsRows() {
-  return tally().map((r, i) => [i + 1, r.b.num, r.b.name, r.b.make, r.b.len ?? '', cls(r.b.len), r.n, ...CRIT.map(x => f1(r[x.k])), f1(r.total)]);
+  return tally().map((r, i) => [i + 1, r.boat.num, r.boat.name, r.boat.make, r.boat.len ?? '', cls(r.boat.len), r.n, ...CRIT.map(x => f1(r[x.k])), f1(r.total)]);
 }
-const HEAD = ['Rank', 'Number', 'Boat', 'Make', 'Length ft', 'Class', 'Judges', 'Lights', 'Theme', 'Spirit', 'Impact', 'Total'];
+const HEAD = ['Rank', 'Number', 'Boat', 'Make', 'Length ft', 'Class', 'Judges', 'Safe', 'Design', 'Lighting', 'Crew', 'Total'];
 let downloads = null;
 $('dl').onclick = async () => {
   const q2 = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
@@ -444,12 +446,12 @@ function myCode() {
   const m = {}; for (const [id, v] of Object.entries(meta)) if (v.num || v.gone) m[id] = v;
   const x = extras.map(({id, vessel, make, length, num}) => ({id, vessel, make, length, num}));
   const json = JSON.stringify({j: jname.trim() || 'Unnamed judge', s, m, x});
-  return 'CBP1 ' + btoa(unescape(encodeURIComponent(json)));
+  return 'CBP2 ' + btoa(unescape(encodeURIComponent(json)));
 }
 function myMessage() {
   const n = Object.values(mine).filter(complete).length;
-  const lines = boats().filter(b => complete(mine[b.id])).map(b => { const c = mine[b.id]; return `#${b.num || '?'} ${b.name}: ${c.l}/${c.t}/${c.s}/${c.o} = ${total(c)}`; });
-  return `Boat parade scores from ${jname.trim() || 'a judge'} (${n} boat${n === 1 ? '' : 's'}). Lights/Theme/Spirit/Impact:\n${lines.join('\n')}\n\nChief judge: paste this whole message into the Results tab.\n${myCode()}`;
+  const lines = boats().filter(b => complete(mine[b.id])).map(b => { const c = mine[b.id]; return `#${b.num || '?'} ${b.name}: ${c.b}/${c.d}/${c.l}/${c.c} = ${total(c)}`; });
+  return `Boat parade scores from ${jname.trim() || 'a judge'} (${n} boat${n === 1 ? '' : 's'}). Safe/Design/Lighting/Crew:\n${lines.join('\n')}\n\nChief judge: paste this whole message into the Results tab.\n${myCode()}`;
 }
 function updateSend() {
   const body = encodeURIComponent(myMessage());
@@ -462,7 +464,8 @@ $('copycode').onclick = async () => {
   catch (e) { $('sendmsg').textContent = 'Copying was blocked. Use Text results or Email instead.'; }
 };
 $('addcode').onclick = () => {
-  const found = $('paste').value.match(/CBP1 [A-Za-z0-9+/=]+/g) || [];
+  const found = $('paste').value.match(/CBP2 [A-Za-z0-9+/=]+/g) || [];
+  const oldFmt = /CBP1 [A-Za-z0-9+/=]+/.test($('paste').value);
   let added = [];
   for (const code of found) {
     let d; try { d = JSON.parse(decodeURIComponent(escape(atob(code.slice(5))))); } catch (e) { continue; }
@@ -483,7 +486,7 @@ $('addcode').onclick = () => {
     const name = str(d.j, 30) || 'Unnamed judge';
     judges[name] = {s, at: Date.now()}; added.push(name);
   }
-  $('impmsg').textContent = added.length ? 'Added: ' + added.join(', ') : 'No score message found in what you pasted.';
+  $('impmsg').textContent = added.length ? 'Added: ' + added.join(', ') : oldFmt ? 'That text is from the old score sheet. Ask the judge to reload the app, check their scores and send again.' : 'No score message found in what you pasted.';
   if (added.length) $('paste').value = '';
   saveLocal(); renderAll(); renderResults();
 };
