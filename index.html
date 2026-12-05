@@ -140,8 +140,8 @@ footer{color:var(--dim);font-size:14px;padding:0 0 30px}
     <div class="list" id="list"></div>
     <section class="send">
       <h2>Done judging?</h2>
-      <p class="note" style="margin:0">Text results sends your scores to the chief judge at <span style="white-space:nowrap">(508) 737-5706</span>. Your notes stay on this phone.</p>
-      <div class="actions"><a class="btn pri" id="sms" href="#">Text results</a><a class="btn" id="mail" href="#">Email my scores</a><button class="btn" id="copycode" type="button">Copy my scores</button></div>
+      <p class="note" style="margin:0">Text results to Jim sends your scores to the chief judge at <span style="white-space:nowrap">(508) 737-5706</span>. Your notes stay on this phone.</p>
+      <div class="actions"><a class="btn pri" id="sms" href="#">Text results to Jim</a><a class="btn" id="mail" href="#">Email my scores</a><button class="btn" id="copycode" type="button">Copy my scores</button></div>
       <p class="note" id="sendmsg" style="margin:8px 0 0"></p>
     </section>
     <details class="add">
@@ -168,7 +168,7 @@ footer{color:var(--dim);font-size:14px;padding:0 0 30px}
     <h2>Judged awards</h2><div class="awards" id="awards"></div><h2>Best boat by size</h2><div class="awards" id="sizes"></div>
     <div class="scroll"><table id="rank"></table></div>
     <div class="actions">
-      <button class="btn" id="copy">Copy results</button>
+      <a class="btn pri" id="sms2" href="#">Text results to Jim</a>
       <button class="btn" id="dl">Download CSV</button>
       <span id="actmsg" class="note" style="margin:0;align-self:center"></span>
     </div>
@@ -428,12 +428,6 @@ function resultsRows() {
   return tally().map((r, i) => [i + 1, r.b.num, r.b.name, r.b.make, r.b.len ?? '', cls(r.b.len), r.n, ...CRIT.map(x => f1(r[x.k])), f1(r.total)]);
 }
 const HEAD = ['Rank', 'Number', 'Boat', 'Make', 'Length ft', 'Class', 'Judges', 'Lights', 'Theme', 'Spirit', 'Impact', 'Total'];
-$('copy').onclick = async () => {
-  const aw = awards(tally()).map((a, i) => `${i > 3 ? 'Best boat, ' : ''}${a.label}: ${a.r ? '#' + (a.r.b.num || '?') + ' ' + a.r.b.name + ' (' + f1(a.v) + ')' + (a.tie ? ' TIE' : '') : 'no scores'}`);
-  const txt = ['Boat Parade Results', ...aw, '', HEAD.join('\t'), ...resultsRows().map(r => r.join('\t'))].join('\n');
-  try { await navigator.clipboard.writeText(txt); $('actmsg').textContent = 'Copied. Paste into an email or Excel.'; }
-  catch (e) { $('actmsg').textContent = 'Your browser blocked copying.'; }
-};
 let downloads = null;
 $('dl').onclick = async () => {
   const q2 = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
@@ -459,7 +453,7 @@ function myMessage() {
 }
 function updateSend() {
   const body = encodeURIComponent(myMessage());
-  $('sms').href = 'sms:+15087375706?&body=' + body;
+  $('sms').href = $('sms2').href = 'sms:+15087375706?&body=' + body;
   $('mail').href = 'mailto:?subject=' + encodeURIComponent('Boat parade scores from ' + (jname.trim() || 'a judge')) + '&body=' + body;
   $('sendmsg').textContent = jname.trim() ? '' : 'Type your name at the top first so the chief judge knows whose scores these are.';
 }
