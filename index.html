@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Boat Parade Judging</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday working tool, used outdoors at night on a phone
+   IDEA a dockside judge's scorecard under a string of parade lights
+   PICTURE the light string: one bulb per boat, lit once you've scored it
+   COLOUR deep harbour water, warm white ink, Christmas red for action, green bulbs
+   TYPE Barlow Condensed (hull numbers, titles) + Barlow
+   LAYOUT title and lights on top, then one column of boat cards; same on phone */
+:root{color-scheme:dark;--bg:#0b1d26;--bg2:#10283340;--card:#122a35;--card2:#17323f;--line:#2a4a58;--ink:#f6f1e7;--dim:#a9bcc4;--red:#ff4f4f;--redd:#c92f35;--grn:#4fd18b;--warm:#fff1d0}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(16px,4vw)}
+header{padding-top:18px}
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}
+h1{font:700 clamp(34px,6vw,48px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.sub{color:var(--dim);margin:4px 0 0}
+.sync{font-size:14px;color:var(--dim);display:flex;align-items:center;gap:8px;white-space:nowrap}
+.sync i{width:9px;height:9px;border-radius:50%;background:var(--dim);display:inline-block}
+.sync.ok i{background:var(--grn)}.sync.warn i{background:var(--red)}
+.fig{position:relative;height:84px;margin:6px 0 0}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.count{display:flex;justify-content:space-between;gap:12px;color:var(--dim);font-size:14px;margin-top:-4px}
+.count b{color:var(--ink);font-weight:600}
+.count{align-items:center}
+.jn{display:flex;align-items:center;gap:8px}
+.jn input{width:min(52vw,220px);min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;font-size:16px}
+.send{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.send .actions{margin:8px 0 0}
+a.btn{display:inline-flex;align-items:center;text-decoration:none;color:inherit}
+.big-ta{width:100%;min-height:90px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px;margin-top:8px}
+#jlist{list-style:none;padding:0;margin:8px 0 12px;display:grid;gap:6px}
+#jlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.tabs{display:flex;gap:6px;margin:16px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;min-height:44px;font-weight:600;color:var(--dim);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--red)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tools input[type=search]{flex:1 1 220px;min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-size:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--line);background:none;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.list{display:grid;gap:8px;padding-bottom:20px}
+.boat{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.boat.open{border-color:var(--dim);background:var(--card2)}
+.boat.gone{opacity:.55}
+.row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px}
+.num{font:700 30px/1 "Barlow Condensed",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;height:52px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.numin{width:64px;height:52px;border:2px dashed var(--red);background:transparent;border-radius:8px;text-align:center;font:700 24px "Barlow Condensed",sans-serif}
+.numin::placeholder{color:var(--red);font-size:15px;font-family:Barlow,sans-serif;font-weight:600}
+.info{background:none;border:0;text-align:left;padding:4px 0;cursor:pointer;min-height:44px}
+.info strong{display:block;font-size:18px;line-height:1.2}
+.info span{display:block;color:var(--dim);font-size:14px}
+.tot{text-align:right;cursor:pointer;background:none;border:0;padding:0;min-height:44px}
+.tot b{font:700 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.tot small{display:block;color:var(--dim);font-size:13px;white-space:nowrap}
+.tot .todo{color:var(--red);font-weight:600;font-size:14px}
+.msg{color:var(--red);font-size:14px;padding:0 12px 8px}
+.panel{padding:4px 12px 14px;border-top:1px solid var(--line)}
+.crit{margin-top:12px}
+.crit .lab{display:flex;justify-content:space-between;gap:8px;font-weight:600}
+.crit .lab span{color:var(--dim);font-weight:500}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin-top:6px}
+.scale button{height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-variant-numeric:tabular-nums;padding:0}
+.scale button.on{background:var(--red);border-color:var(--red);color:#fff}
+.scale button.under{background:color-mix(in srgb,var(--red) 14%,var(--bg))}
+.panel textarea{width:100%;min-height:64px;margin-top:6px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;font-size:16px}
+.extra{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:12px;color:var(--dim);font-size:15px}
+.extra label{display:flex;align-items:center;gap:8px;min-height:44px}
+.extra input[type=text]{width:72px;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 8px;font-size:16px}
+.extra input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}
+.nav{display:flex;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff}
+.nav .btn.pri{margin-left:auto}
+.empty{color:var(--dim);padding:24px 0;text-align:center}
+details.add{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px;margin-bottom:28px}
+details.add summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:6px 0 14px}
+.form label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+.form input{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 10px;font-size:16px}
+.awards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin-bottom:18px}
+h2{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0 0 8px}
+.aw{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
+.aw .lab{grid-column:1/-1;color:var(--dim);font-size:14px}
+.aw .n{font:700 30px/1 "Barlow Condensed",sans-serif;background:var(--ink);color:var(--bg);border-radius:8px;min-width:48px;height:44px;display:grid;place-items:center;padding:0 6px}
+.aw .v{font-weight:600;line-height:1.25}
+.aw .v small{display:block;color:var(--dim);font-weight:400;font-size:14px}
+.aw.none .v{color:var(--dim);font-weight:400}
+.note{color:var(--dim);font-size:15px;margin:0 0 14px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--dim);font-weight:500;font-size:14px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.big{font:700 20px "Barlow Condensed",sans-serif}
+.tie{color:var(--red);font-size:13px;font-weight:600}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 30px}
+footer{color:var(--dim);font-size:14px;padding:0 0 30px}
+[hidden]{display:none!important}
+@media(max-width:600px){.row{grid-template-columns:56px minmax(0,1fr) auto;gap:10px;padding:10px}.num,.numin{width:56px;height:48px}.scale{gap:3px}table{font-size:13px}th,td{padding:6px 4px}.hide-s{display:none}.awards{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <div class="top">
+    <div>
+      <h1>Boat Parade Judging</h1>
+      <p class="sub" id="sub">Registrants as of Dec 4, 2026</p>
+    </div>
+    <div class="sync" id="sync"><i></i><span id="synctext">Connecting…</span></div>
+  </div>
+  <div class="fig" aria-hidden="true"><svg id="lights"></svg></div>
+  <div class="count"><label class="jn">Judge <input id="jname" placeholder="Your name" maxlength="30" autocomplete="name"></label><span id="prog"></span></div>
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-score" aria-selected="true">Score boats</button>
+    <button role="tab" id="t-res" aria-selected="false">Results</button>
+  </nav>
+</header>
+
+<main class="wrap">
+  <section id="v-score">
+    <div class="tools">
+      <input type="search" id="q" placeholder="Search number, boat or make" aria-label="Search boats">
+      <div class="chips" id="chips">
+        <button class="chip" data-f="all" aria-pressed="true">All</button>
+        <button class="chip" data-f="todo" aria-pressed="false">To score</button>
+        <button class="chip" data-f="nonum" aria-pressed="false">Needs number</button>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+    <section class="send">
+      <h2>Done judging?</h2>
+      <p class="note" style="margin:0">Text results sends your scores to the chief judge at <span style="white-space:nowrap">(508) 737-5706</span>. Your notes stay on this phone.</p>
+      <div class="actions"><a class="btn pri" id="sms" href="#">Text results</a><a class="btn" id="mail" href="#">Email my scores</a><button class="btn" id="copycode" type="button">Copy my scores</button></div>
+      <p class="note" id="sendmsg" style="margin:8px 0 0"></p>
+    </section>
+    <details class="add">
+      <summary>Add a late entry</summary>
+      <form class="form" id="addf">
+        <label>Boat name<input id="a-vessel" required maxlength="60"></label>
+        <label>Make<input id="a-make" maxlength="40"></label>
+        <label>Length (ft)<input id="a-len" inputmode="decimal" maxlength="6"></label>
+        <label>Parade number<input id="a-num" inputmode="numeric" maxlength="5"></label>
+        <label>&nbsp;<button class="btn pri" type="submit">Add boat</button></label>
+      </form>
+    </details>
+  </section>
+
+  <section id="v-res" hidden>
+    <details class="add" id="imp" style="margin-bottom:16px">
+      <summary>Chief judge: combine judges’ scores</summary>
+      <p class="note" style="margin:0">Paste the whole message each judge texted or emailed you, then tap Add. You can paste several at once.</p>
+      <textarea class="big-ta" id="paste" aria-label="Paste judges' score messages"></textarea>
+      <div class="actions" style="margin:8px 0"><button class="btn pri" id="addcode" type="button">Add scores</button><span class="note" id="impmsg" style="margin:0;align-self:center"></span></div>
+      <ul id="jlist"></ul>
+    </details>
+    <p class="note" id="resnote"></p>
+    <h2>Judged awards</h2><div class="awards" id="awards"></div><h2>Best boat by size</h2><div class="awards" id="sizes"></div>
+    <div class="scroll"><table id="rank"></table></div>
+    <div class="actions">
+      <button class="btn" id="copy">Copy results</button>
+      <button class="btn" id="dl">Download CSV</button>
+      <span id="actmsg" class="note" style="margin:0;align-self:center"></span>
+    </div>
+  </section>
+</main>
+<footer class="wrap">Each criterion is scored 1 to 10, for 40 points. Ties break on overall impact. Scores are saved on each judge’s phone. Owner names and contact details from the registration sheet are not stored in this app.</footer>
+
+<script>
+{
+const ROSTER = [{"id": "r01", "num": "14", "vessel": "Over draft", "make": "Angler", "length": "27 foot"}, {"id": "r02", "num": "20", "vessel": "Caught Sliding", "make": "Contender", "length": "25ft"}, {"id": "r03", "num": "", "vessel": "HeyDay", "make": "HeyDay", "length": "25"}, {"id": "r04", "num": "29", "vessel": "Joint Venture", "make": "Four Winns", "length": "37"}, {"id": "r05", "num": "", "vessel": "The Park Boat", "make": "Beachcat", "length": "23 ft"}, {"id": "r06", "num": "", "vessel": "Rock Bottom", "make": "Reaction", "length": "19ft"}, {"id": "r07", "num": "", "vessel": "Seafox", "make": "Seafox", "length": "23"}, {"id": "r08", "num": "24", "vessel": "Ferris Reelz", "make": "Mar a lago", "length": "35 ft"}, {"id": "r09", "num": "15", "vessel": "Kids Inheritance", "make": "Stamas", "length": "LOA 29’"}, {"id": "r10", "num": "6", "vessel": "NSFW", "make": "Seavee", "length": "32"}, {"id": "r11", "num": "22", "vessel": "ProFishin'Sea", "make": "Seavee", "length": "34"}, {"id": "r12", "num": "1", "vessel": "Chapman World Cat", "make": "World Cat", "length": "30"}, {"id": "r13", "num": "9", "vessel": "Close Enuff", "make": "Key Largo", "length": "16"}, {"id": "r14", "num": "19", "vessel": "Lady A", "make": "Jeanneau", "length": "30"}, {"id": "r15", "num": "7", "vessel": "Grease money", "make": "Mako", "length": "27"}, {"id": "r16", "num": "26", "vessel": "Shenanigans", "make": "Mainship", "length": "43'"}, {"id": "r17", "num": "27", "vessel": "Royal Flush", "make": "Grady White", "length": "22"}, {"id": "r18", "num": "18", "vessel": "Miss June", "make": "Mako", "length": "26"}, {"id": "r19", "num": "", "vessel": "Resolute", "make": "Jarvis Newman", "length": "40"}, {"id": "r20", "num": "", "vessel": "Daveri", "make": "Wellcraft", "length": "24"}, {"id": "r21", "num": "", "vessel": "Moaterboating", "make": "Bayliner", "length": "26"}, {"id": "r22", "num": "", "vessel": "M/V Knot on Call", "make": "SeaHunt", "length": "25"}, {"id": "r23", "num": "3", "vessel": "Bluewater", "make": "Bluewater", "length": "21"}, {"id": "r24", "num": "13", "vessel": "Spare hook", "make": "Mako", "length": "24"}, {"id": "r25", "num": "12", "vessel": "Double Wide", "make": "Zeta", "length": "32"}, {"id": "r26", "num": "16", "vessel": "Ultimate Paradise", "make": "Boston Whaler", "length": "17"}, {"id": "r27", "num": "4", "vessel": "YISELL", "make": "Aquilla", "length": "36"}, {"id": "r28", "num": "30", "vessel": "The Gray Ghost", "make": "Lord Nelson", "length": "41"}, {"id": "r29", "num": "17", "vessel": "Terraglio Yacht Group", "make": "San Lorenzo", "length": "80"}, {"id": "r30", "num": "23", "vessel": "Reel tight", "make": "Whitewater", "length": "25"}, {"id": "r31", "num": "2", "vessel": "TanEas", "make": "ProSport", "length": "25"}, {"id": "r32", "num": "", "vessel": "Here Fishy Fishy", "make": "Crest", "length": "22'"}, {"id": "r33", "num": "10", "vessel": "Lost in the Right Direction", "make": "Bennington", "length": "24"}, {"id": "r34", "num": "", "vessel": "", "make": "Frontrunner", "length": "26 ft"}, {"id": "r35", "num": "", "vessel": "Lias Ann", "make": "Marine Trader", "length": "49"}, {"id": "r36", "num": "28", "vessel": "Low Viz Wiz", "make": "Key West", "length": "20"}, {"id": "r37", "num": "8", "vessel": "Killin Time-Clear Lakes Inc.", "make": "Carolina Skiff", "length": "17"}, {"id": "r38", "num": "", "vessel": "Sea Hunt", "make": "Sea Hunt", "length": "26"}, {"id": "r39", "num": "35", "vessel": "", "make": "Bluewater", "length": "25"}];
+const CRIT = [
+  {k:'l', name:'Lights & illumination'},
+  {k:'t', name:'Holiday theme & creativity'},
+  {k:'s', name:'Music, animation & crew spirit'},
+  {k:'o', name:'Overall visual impact'}
+];
+const LK = 'cbp-judge-2026';
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const lenOf = s => { const m = String(s ?? '').match(/\d+(\.\d+)?/); return m ? parseFloat(m[0]) : null; };
+const cls = L => L == null ? 'Unknown length' : L < 25 ? 'Under 25 ft' : L < 35 ? '25 to 34 ft' : '35 ft and over';
+const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : (typeof v === 'number' ? String(v) : '');
+
+let local = {};
+try { local = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) { local = {}; }
+let mine = clean(local.mine || {});
+let meta = local.meta && typeof local.meta === 'object' ? local.meta : {};
+let extras = Array.isArray(local.extras) ? local.extras : [];
+let allScores = {};
+let mode = 'local', db = null, user = null, uid = null, canSeeAll = false, names = {};
+let judges = local.judges && typeof local.judges === 'object' ? local.judges : {};
+let jname = typeof local.jname === 'string' ? local.jname.slice(0, 30) : '';
+let open = null, filter = 'all', q = '', view = 'score', msgs = {}, pendingRender = false;
+
+function clean(v) {
+  const out = {};
+  if (!v || typeof v !== 'object') return out;
+  for (const [id, c] of Object.entries(v)) {
+    if (!c || typeof c !== 'object') continue;
+    const o = {};
+    for (const {k} of CRIT) { const n = Number(c[k]); if (n >= 1 && n <= 10) o[k] = Math.round(n); }
+    if (typeof c.n === 'string' && c.n) o.n = c.n.slice(0, 500);
+    if (Object.keys(o).length) out[id] = o;
+  }
+  return out;
+}
+const complete = c => !!c && CRIT.every(x => c[x.k] >= 1);
+const total = c => CRIT.reduce((a, x) => a + (c?.[x.k] || 0), 0);
+function saveLocal() { try { localStorage.setItem(LK, JSON.stringify({mine, meta, extras, judges, jname})); } catch (e) { setSync('This browser won’t save. Keep this tab open.', 'warn'); } }
+
+function boats() {
+  return ROSTER.concat(extras).map(b => {
+    const m = meta[b.id] || {};
+    const num = Object.prototype.hasOwnProperty.call(m, 'num') ? str(m.num, 5) : (b.num || '');
+    return {...b, num, gone: !!m.gone, len: lenOf(b.length), name: b.vessel || 'Unnamed vessel'};
+  }).sort((a, b) => (a.num === '') - (b.num === '') || (parseFloat(a.num) || 0) - (parseFloat(b.num) || 0) || a.num.localeCompare(b.num) || a.name.localeCompare(b.name));
+}
+
+function setSync(t, state) { $('synctext').textContent = t; $('sync').className = 'sync ' + (state || ''); }
+
+/* ---------- light string ---------- */
+const svg = $('lights');
+const BULB = ['#ff4f4f', '#fff1d0', '#4fd18b'];
+function drawLights() {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const list = boats().filter(b => !b.gone), n = list.length;
+  const per = W < 520 ? 7 : 10, segs = Math.max(1, Math.ceil(n / per)), sw = W / segs;
+  const yAt = x => { const f = (x % sw) / sw; return 14 + Math.sin(Math.PI * f) * (H * .34); };
+  let wire = '';
+  for (let s = 0; s < segs; s++) { const x0 = s * sw, x1 = x0 + sw; wire += `M${x0} 14 Q${x0 + sw / 2} ${14 + H * .68} ${x1} 14 `; }
+  const r = Math.max(3.5, Math.min(7, W / n / 2.4));
+  let out = `<defs><radialGradient id="glow"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>`;
+  out += `<path d="${wire}" fill="none" stroke="#5d7883" stroke-width="1.5"/>`;
+  list.forEach((b, i) => {
+    const x = (i + .5) * W / n, y = yAt(x) + 2, on = complete(mine[b.id]), c = BULB[i % 3];
+    out += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">`;
+    if (on) out += `<circle cy="${r * 1.6}" r="${r * 1.9}" fill="${c}" opacity=".28"/>`;
+    out += `<rect x="${-r * .45}" y="-2" width="${r * .9}" height="${r * .8}" rx="1" fill="#7b8f96"/>`;
+    out += `<ellipse cy="${r * 1.55}" rx="${r * .78}" ry="${r * 1.15}" fill="${on ? c : '#203b47'}" stroke="${on ? c : '#3c5966'}" stroke-width="1"/>`;
+    if (on) out += `<ellipse cx="${-r * .25}" cy="${r * 1.2}" rx="${r * .2}" ry="${r * .4}" fill="#fff" opacity=".7"/>`;
+    out += `</g>`;
+  });
+  svg.innerHTML = out;
+}
+const lightsRO = new ResizeObserver(drawLights); lightsRO.observe(svg);
+
+/* ---------- score list ---------- */
+function card(b, idx, arr) {
+  const c = mine[b.id] || {}, done = complete(c), isOpen = open === b.id;
+  const badge = b.num ? `<div class="num" aria-label="Number ${esc(b.num)}">${esc(b.num)}</div>`
+    : `<input class="numin" data-num="${esc(b.id)}" inputmode="numeric" maxlength="5" placeholder="Add #" aria-label="Parade number for ${esc(b.name)}">`;
+  const sub = [b.make, b.len != null ? b.len + ' ft' : ''].filter(Boolean).map(esc).join(' · ');
+  const right = b.gone ? '<span class="todo">Not in parade</span>' : done ? `<b>${total(c)}</b><small>of 40</small>`
+    : Object.keys(c).some(k => k !== 'n') ? `<b>${total(c)}</b><small>incomplete</small>` : '<span class="todo">Score</span>';
+  let html = `<article class="boat${isOpen ? ' open' : ''}${b.gone ? ' gone' : ''}" id="b-${esc(b.id)}">
+    <div class="row">${badge}<button class="info" data-tog="${esc(b.id)}" aria-expanded="${isOpen}"><strong>${esc(b.name)}</strong><span>${sub}</span></button>
+    <button class="tot" data-tog="${esc(b.id)}" tabindex="-1">${right}</button></div>`;
+  if (msgs[b.id]) html += `<div class="msg">${esc(msgs[b.id])}</div>`;
+  if (isOpen) {
+    html += `<div class="panel">` + CRIT.map(x => `<div class="crit"><div class="lab">${x.name}<span>${c[x.k] ? c[x.k] + ' / 10' : '—'}</span></div>
+      <div class="scale" role="group" aria-label="${x.name}">${Array.from({length: 10}, (_, i) => i + 1).map(v =>
+        `<button data-sc="${esc(b.id)}" data-k="${x.k}" data-v="${v}" class="${c[x.k] === v ? 'on' : c[x.k] > v ? 'under' : ''}" aria-pressed="${c[x.k] === v}">${v}</button>`).join('')}</div></div>`).join('') +
+      `<div class="crit"><div class="lab">Notes<span>only you see these</span></div><textarea data-note="${esc(b.id)}" maxlength="500" placeholder="Anything to remember for the deliberation">${esc(c.n || '')}</textarea></div>
+      <div class="extra"><label>Parade number <input type="text" data-num="${esc(b.id)}" value="${esc(b.num)}" inputmode="numeric" maxlength="5"></label>
+      <label><input type="checkbox" data-gone="${esc(b.id)}" ${b.gone ? 'checked' : ''}> Did not appear in parade</label>
+      <button class="btn" data-clear="${esc(b.id)}" type="button">Clear my scores</button></div>
+      <div class="nav"><button class="btn" data-go="${idx - 1}" ${idx === 0 ? 'disabled' : ''}>Previous</button>
+      <button class="btn pri" data-go="${idx + 1}" ${idx === arr.length - 1 ? 'disabled' : ''}>Next boat</button></div></div>`;
+  }
+  return html + '</article>';
+}
+let shown = [];
+function renderList() {
+  const act = document.activeElement;
+  if (act && $('list').contains(act) && (act.tagName === 'INPUT' || act.tagName === 'TEXTAREA')) { pendingRender = true; return; }
+  pendingRender = false;
+  const all = boats(), ql = q.trim().toLowerCase();
+  shown = all.filter(b => (filter === 'all' || (filter === 'todo' && !b.gone && !complete(mine[b.id])) || (filter === 'nonum' && !b.num)) &&
+    (!ql || [b.num, b.name, b.make].join(' ').toLowerCase().includes(ql)));
+  $('list').innerHTML = shown.length ? shown.map(card).join('') : `<p class="empty">${filter === 'todo' ? 'Every boat has a full score from you.' : filter === 'nonum' ? 'Every boat has a parade number.' : 'No boats match that search.'}</p>`;
+  const active = all.filter(b => !b.gone), done = active.filter(b => complete(mine[b.id])).length, nonum = all.filter(b => !b.num).length;
+  $('sub').textContent = `${all.length} registered boats · ${nonum ? nonum + ' still need a parade number' : 'all numbered'}`;
+  $('prog').innerHTML = `<b>${done}</b> of ${active.length} scored`;
+  drawLights();
+}
+function renderAll() { renderList(); if (view === 'res') renderResults(); }
+
+/* ---------- saving ---------- */
+let saveT = null, saving = false, dirty = false;
+function persist() {
+  saveLocal();
+  if (mode !== 'shared') return;
+  allScores[uid] = mine; dirty = true; setSync('Saving…');
+  clearTimeout(saveT); saveT = setTimeout(flush, 600);
+}
+async function flush() {
+  if (saving || !dirty) return;
+  saving = true; dirty = false;
+  try { await db.doc('scores/' + uid).set({s: mine, at: Date.now()}); setSync('Saved to shared scoresheet', 'ok'); }
+  catch (e) {
+    if (e && e.code === 'invalid_argument') setSync('View only: your access can’t save scores', 'warn');
+    else { setSync('Not saved yet, retrying', 'warn'); dirty = true; setTimeout(flush, 3000); }
+  }
+  saving = false; if (dirty) flush();
+}
+async function saveMeta(id, patch) {
+  const next = {...(meta[id] || {}), ...patch};
+  meta[id] = next; saveLocal(); renderAll();
+  if (mode !== 'shared') return;
+  try { await db.doc('boats/' + id).set(next); } catch (e) { msgs[id] = 'Could not save that change. Check your connection.'; renderList(); }
+}
+function setNum(id, val) {
+  val = val.trim().replace(/^#/, '');
+  if (val && !/^[0-9A-Za-z-]{1,5}$/.test(val)) { msgs[id] = 'Use up to 5 letters or digits.'; renderList(); return; }
+  const clash = val && boats().find(b => b.num === val && b.id !== id);
+  if (clash) { msgs[id] = `#${val} is already ${clash.name}. Pick another number.`; pendingRender = false; renderList(); return; }
+  delete msgs[id];
+  const cur = boats().find(b => b.id === id);
+  if (cur && cur.num === val) { renderList(); return; }
+  saveMeta(id, {num: val});
+}
+
+/* ---------- events ---------- */
+const list = $('list');
+list.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tog) { open = open === t.dataset.tog ? null : t.dataset.tog; renderList(); return; }
+  if (t.dataset.sc) {
+    const id = t.dataset.sc, k = t.dataset.k, v = +t.dataset.v, c = {...(mine[id] || {})};
+    if (c[k] === v) delete c[k]; else c[k] = v;
+    mine = {...mine, [id]: c}; if (!Object.keys(c).length) delete mine[id];
+    persist(); renderList(); return;
+  }
+  if (t.dataset.clear) { const c = mine[t.dataset.clear]; mine = {...mine}; if (c?.n) mine[t.dataset.clear] = {n: c.n}; else delete mine[t.dataset.clear]; persist(); renderList(); return; }
+  if (t.dataset.go) {
+    const b = shown[+t.dataset.go]; if (!b) return;
+    open = b.id; renderList();
+    document.getElementById('b-' + b.id)?.scrollIntoView({block: 'start', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth'});
+  }
+});
+list.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.num) setNum(t.dataset.num, t.value);
+  if (t.dataset.gone) saveMeta(t.dataset.gone, {gone: t.checked});
+});
+list.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.num) e.target.blur(); });
+let noteT = null;
+list.addEventListener('input', e => {
+  const id = e.target.dataset.note; if (!id) return;
+  const c = {...(mine[id] || {})}; if (e.target.value) c.n = e.target.value.slice(0, 500); else delete c.n;
+  mine = {...mine, [id]: c}; if (!Object.keys(c).length) delete mine[id];
+  clearTimeout(noteT); noteT = setTimeout(persist, 500);
+});
+list.addEventListener('focusout', () => setTimeout(() => { if (pendingRender) renderAll(); }, 0));
+$('q').addEventListener('input', e => { q = e.target.value; renderList(); });
+$('chips').addEventListener('click', e => {
+  const b = e.target.closest('[data-f]'); if (!b) return;
+  filter = b.dataset.f; for (const c of $('chips').children) c.setAttribute('aria-pressed', c === b); renderList();
+});
+function setView(v) {
+  view = v; $('t-score').setAttribute('aria-selected', v === 'score'); $('t-res').setAttribute('aria-selected', v === 'res');
+  $('v-score').hidden = v !== 'score'; $('v-res').hidden = v !== 'res'; if (v === 'res') renderResults();
+}
+$('t-score').onclick = () => setView('score'); $('t-res').onclick = () => setView('res');
+$('addf').addEventListener('submit', async e => {
+  e.preventDefault();
+  const rec = {vessel: $('a-vessel').value.trim().slice(0, 60), make: $('a-make').value.trim().slice(0, 40), length: $('a-len').value.trim().slice(0, 6), num: ''};
+  const num = $('a-num').value.trim().replace(/^#/, '');
+  if (!rec.vessel) return;
+  if (num && boats().some(b => b.num === num)) { $('a-num').setCustomValidity(`#${num} is taken`); $('a-num').reportValidity(); return; }
+  $('a-num').setCustomValidity('');
+  rec.num = num;
+  if (mode === 'shared') {
+    try { const ref = await db.collection('entries').add(rec); extras = extras.concat({...rec, id: ref.id}); }
+    catch (err) { setSync('Could not add that boat', 'warn'); return; }
+  } else { extras = extras.concat({...rec, id: 'x' + Date.now().toString(36)}); saveLocal(); }
+  e.target.reset(); renderAll();
+});
+
+/* ---------- results ---------- */
+function tally() {
+  const src = {me: mine}; for (const [k, v] of Object.entries(judges)) if (k.toLowerCase() !== jname.trim().toLowerCase()) src['j:' + k] = clean(v.s);
+  return boats().filter(b => !b.gone).map(b => {
+    const arr = Object.values(src).map(s => s[b.id]).filter(complete), n = arr.length, r = {b, n};
+    CRIT.forEach(x => r[x.k] = n ? arr.reduce((a, c) => a + c[x.k], 0) / n : 0);
+    r.total = CRIT.reduce((a, x) => a + r[x.k], 0); return r;
+  }).filter(r => r.n).sort((a, b) => b.total - a.total || b.o - a.o);
+}
+const f1 = v => (Math.round(v * 10) / 10).toFixed(Number.isInteger(Math.round(v * 10) / 10) ? 0 : 1);
+function awards(rows) {
+  const best = (label, pool, key) => {
+    const s = pool.slice().sort((a, b) => (key ? b[key] - a[key] : 0) || b.total - a.total || b.o - a.o)[0];
+    if (!s) return {label};
+    const v = key ? s[key] : s.total;
+    const tie = pool.filter(r => r !== s && (key ? r[key] : r.total) === v && (key ? r.total : r.o) === (key ? s.total : s.o)).length > 0;
+    return {label, r: s, v, of: key ? 10 : 40, tie};
+  };
+  return [best('Best in show', rows), best('Best lights', rows, 'l'), best('Best holiday theme', rows, 't'), best('Most spirited crew', rows, 's'),
+    ...['Under 25 ft', '25 to 34 ft', '35 ft and over'].map(c => best(c, rows.filter(r => cls(r.b.len) === c)))];
+}
+function renderResults() {
+  const rows = tally(), others = Object.keys(judges).filter(k => k.toLowerCase() !== jname.trim().toLowerCase());
+  const who = (Object.values(mine).some(complete) ? ['you'] : []).concat(others);
+  $('resnote').textContent = others.length ? `Combined averages from ${who.length} judge${who.length === 1 ? '' : 's'}: ${who.join(', ')}.` : 'These are your own scores. To combine judges, open the box above.';
+  $('jlist').innerHTML = others.map(k => `<li><span>${esc(k)} · ${(n => n + ' boat' + (n === 1 ? '' : 's'))(Object.values(clean(judges[k].s)).filter(complete).length)}</span><button class="btn" data-rm="${esc(k)}" type="button">Remove</button></li>`).join('');
+  const awHtml = a => a.r
+    ? `<div class="aw"><div class="lab">${esc(a.label)}${a.tie ? ' <span class="tie">Tie</span>' : ''}</div><div class="n">${esc(a.r.b.num || '—')}</div><div class="v">${esc(a.r.b.name)}<small>${f1(a.v)} of ${a.of}</small></div></div>`
+    : `<div class="aw none"><div class="lab">${esc(a.label)}</div><div class="n">—</div><div class="v">No scores yet</div></div>`;
+  const aw = awards(rows);
+  $('awards').innerHTML = aw.slice(0, 4).map(awHtml).join('');
+  $('sizes').innerHTML = aw.slice(4).map(awHtml).join('');
+  $('rank').innerHTML = `<thead><tr><th class="r">Rank</th><th class="r">#</th><th>Boat</th><th class="r">Lights</th><th class="r">Theme</th><th class="r">Spirit</th><th class="r">Impact</th><th class="r">Total</th><th class="r hide-s">Judges</th></tr></thead><tbody>` +
+    (rows.length ? rows.map((r, i) => `<tr><td class="r">${i + 1}</td><td class="r big">${esc(r.b.num || '—')}</td><td>${esc(r.b.name)}</td>${CRIT.map(x => `<td class="r">${f1(r[x.k])}</td>`).join('')}<td class="r big">${f1(r.total)}</td><td class="r hide-s">${r.n}</td></tr>`).join('')
+      : `<tr><td colspan="9" class="empty">No complete scores yet. Score a boat on all four criteria to see it here.</td></tr>`) + '</tbody>';
+}
+function resultsRows() {
+  return tally().map((r, i) => [i + 1, r.b.num, r.b.name, r.b.make, r.b.len ?? '', cls(r.b.len), r.n, ...CRIT.map(x => f1(r[x.k])), f1(r.total)]);
+}
+const HEAD = ['Rank', 'Number', 'Boat', 'Make', 'Length ft', 'Class', 'Judges', 'Lights', 'Theme', 'Spirit', 'Impact', 'Total'];
+$('copy').onclick = async () => {
+  const aw = awards(tally()).map((a, i) => `${i > 3 ? 'Best boat, ' : ''}${a.label}: ${a.r ? '#' + (a.r.b.num || '?') + ' ' + a.r.b.name + ' (' + f1(a.v) + ')' + (a.tie ? ' TIE' : '') : 'no scores'}`);
+  const txt = ['Boat Parade Results', ...aw, '', HEAD.join('\t'), ...resultsRows().map(r => r.join('\t'))].join('\n');
+  try { await navigator.clipboard.writeText(txt); $('actmsg').textContent = 'Copied. Paste into an email or Excel.'; }
+  catch (e) { $('actmsg').textContent = 'Your browser blocked copying.'; }
+};
+let downloads = null;
+$('dl').onclick = async () => {
+  const q2 = v => /[",\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  const csv = [HEAD, ...resultsRows()].map(r => r.map(q2).join(',')).join('\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], {type: 'text/csv'}));
+  a.download = 'boat-parade-results.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+/* ---------- send and combine ---------- */
+$('jname').value = jname;
+$('jname').addEventListener('input', e => { jname = e.target.value.slice(0, 30); saveLocal(); updateSend(); });
+function myCode() {
+  const s = {}; for (const [id, c] of Object.entries(mine)) { const o = {...c}; delete o.n; if (Object.keys(o).length) s[id] = o; }
+  const m = {}; for (const [id, v] of Object.entries(meta)) if (v.num || v.gone) m[id] = v;
+  const x = extras.map(({id, vessel, make, length, num}) => ({id, vessel, make, length, num}));
+  const json = JSON.stringify({j: jname.trim() || 'Unnamed judge', s, m, x});
+  return 'CBP1 ' + btoa(unescape(encodeURIComponent(json)));
+}
+function myMessage() {
+  const n = Object.values(mine).filter(complete).length;
+  const lines = boats().filter(b => complete(mine[b.id])).map(b => { const c = mine[b.id]; return `#${b.num || '?'} ${b.name}: ${c.l}/${c.t}/${c.s}/${c.o} = ${total(c)}`; });
+  return `Boat parade scores from ${jname.trim() || 'a judge'} (${n} boat${n === 1 ? '' : 's'}). Lights/Theme/Spirit/Impact:\n${lines.join('\n')}\n\nChief judge: paste this whole message into the Results tab.\n${myCode()}`;
+}
+function updateSend() {
+  const body = encodeURIComponent(myMessage());
+  $('sms').href = 'sms:+15087375706?&body=' + body;
+  $('mail').href = 'mailto:?subject=' + encodeURIComponent('Boat parade scores from ' + (jname.trim() || 'a judge')) + '&body=' + body;
+  $('sendmsg').textContent = jname.trim() ? '' : 'Type your name at the top first so the chief judge knows whose scores these are.';
+}
+$('copycode').onclick = async () => {
+  try { await navigator.clipboard.writeText(myMessage()); $('sendmsg').textContent = 'Copied. Paste it into a text or email to the chief judge.'; }
+  catch (e) { $('sendmsg').textContent = 'Copying was blocked. Use Text results or Email instead.'; }
+};
+$('addcode').onclick = () => {
+  const found = $('paste').value.match(/CBP1 [A-Za-z0-9+/=]+/g) || [];
+  let added = [];
+  for (const code of found) {
+    let d; try { d = JSON.parse(decodeURIComponent(escape(atob(code.slice(5))))); } catch (e) { continue; }
+    if (!d || typeof d !== 'object') continue;
+    const idMap = {};
+    for (const e of Array.isArray(d.x) ? d.x : []) {
+      const v = str(e.vessel, 60); if (!v) continue;
+      const same = extras.find(b => b.vessel.toLowerCase() === v.toLowerCase());
+      if (same) idMap[e.id] = same.id;
+      else { const id = 'x' + Math.random().toString(36).slice(2, 9); extras = extras.concat({id, vessel: v, make: str(e.make, 40), length: str(e.length, 6), num: str(e.num, 5)}); idMap[e.id] = id; }
+    }
+    const s = {}; for (const [id, c] of Object.entries(clean(d.s))) s[idMap[id] || id] = c;
+    const used = new Set(boats().map(b => b.num).filter(Boolean));
+    for (const [id0, v] of Object.entries(d.m && typeof d.m === 'object' ? d.m : {})) {
+      const id = idMap[id0] || id0, cur = boats().find(b => b.id === id), num = str(v?.num, 5);
+      if (cur && !cur.num && num && !used.has(num)) { meta[id] = {...(meta[id] || {}), num}; used.add(num); }
+    }
+    const name = str(d.j, 30) || 'Unnamed judge';
+    judges[name] = {s, at: Date.now()}; added.push(name);
+  }
+  $('impmsg').textContent = added.length ? 'Added: ' + added.join(', ') : 'No score message found in what you pasted.';
+  if (added.length) $('paste').value = '';
+  saveLocal(); renderAll(); renderResults();
+};
+$('jlist').addEventListener('click', e => { const k = e.target.closest('[data-rm]')?.dataset.rm; if (k && judges[k]) { delete judges[k]; saveLocal(); renderResults(); } });
+const _persist = persist;
+renderAll(); updateSend();
+setSync('Saved on this phone', 'ok');
+document.addEventListener('click', () => setTimeout(updateSend, 0));
+document.addEventListener('input', () => setTimeout(updateSend, 0));
+}
+</script>
+</body>
+</html>
